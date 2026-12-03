@@ -37,6 +37,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.subnet_service_endpoint_storage_policies : (
+        can(regex("^[^\\W_]([\\w.\\-]{0,78}[\\w])?$", v.name))
+      )
+    ])
+    error_message = "The name can be up to 80 characters long. It must begin with a alphnum character, and it must end with a alphnum character or with '_'. The name may contain alphnum characters or '.', '-', '_'."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.subnet_service_endpoint_storage_policies : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -57,6 +65,22 @@ EOT
       )
     ])
     error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.subnet_service_endpoint_storage_policies : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.subnet_service_endpoint_storage_policies : (
+        v.definition == null || alltrue([for item in v.definition : (can(regex("^[^\\W_]([\\w.\\-]{0,78}[\\w])?$", item.name)))])
+      )
+    ])
+    error_message = "The name can be up to 80 characters long. It must begin with a alphnum character, and it must end with a alphnum character or with '_'. The name may contain alphnum characters or '.', '-', '_'."
   }
   validation {
     condition = alltrue([
@@ -82,6 +106,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
